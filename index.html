@@ -241,7 +241,7 @@ main{max-width:1240px;margin:0 auto;padding:16px}.screen{display:none}.screen.on
     <div class="card">
       <h2 data-i18n="fit_h">One platform, four spaces</h2>
       <p class="muted" data-i18n="fit_p"></p>
-      <svg id="fitsvg" viewBox="0 0 910 520" role="img" aria-labelledby="fit_title">
+      <svg id="fitsvg" viewBox="0 0 900 520" role="img" aria-labelledby="fit_title">
         <title id="fit_title">Flows between CEN, nCEN, CENcomm and CTS</title>
         <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F4E79"/></marker></defs>
         <!-- Flux : chaque chemin porte un identifiant réutilisé par les points animés -->
@@ -257,10 +257,6 @@ main{max-width:1240px;margin:0 auto;padding:16px}.screen{display:none}.screen.on
         <!-- Petit saut au croisement avec la flèche verticale CEN vers CTS -->
         <path id="fl4" class="fl" d="M648 235 L462 235 A12 12 0 0 0 438 235 L286 235"/>
         <path id="fl5" class="fl" d="M760 188 L760 87 Q760 75 748 75 L566 75"/>
-        <!-- Sources ouvertes : départ au milieu du côté droit de l'encadré, passage à droite de CENcomm,
-             puis jonction avec la flèche CENcomm vers CEN. Pointillés : données publiques, non officielles. -->
-        <path id="fl6" class="fl os" d="M872 385 L878 385 Q890 385 890 373 L890 87 Q890 75 878 75 L750 75"/>
-        <text class="fll" x="878" y="318" text-anchor="end" data-i18n="flow6a"></text><text class="fll" x="878" y="333" text-anchor="end" data-i18n="flow6b"></text>
         <text class="fll" x="255" y="66" text-anchor="middle" data-i18n="flow1"></text>
         <text class="fll" x="462" y="300" data-i18n="flow2"></text>
         <text class="fll" x="255" y="404" text-anchor="middle" data-i18n="flow3"></text>
@@ -273,7 +269,9 @@ main{max-width:1240px;margin:0 auto;padding:16px}.screen{display:none}.screen.on
         <g class="box" data-go="comm" tabindex="0" role="link"><rect x="650" y="190" width="220" height="90" rx="12" stroke="#6a4c93"/><text class="bt" x="760" y="230">CENcomm</text><text class="bs" x="760" y="256" data-i18n="comm_tag"></text></g>
         <g class="box" data-go="cts" tabindex="0" role="link"><rect x="340" y="340" width="220" height="90" rx="12" stroke="#b5651d"/><text class="bt" x="450" y="380">CTS</text><text class="bs" x="450" y="406" data-i18n="cts_tag"></text></g>
         <!-- Sources ouvertes : lien externe vers Seizure Watch, ouvert à tous, même sans compte -->
-        <g class="box ext" data-url="https://cenwco.github.io/wco-seizure-watch/" tabindex="0" role="link"><rect x="650" y="340" width="220" height="90" rx="12" stroke="#5a6b7d" stroke-dasharray="7 4"/><text class="bt" x="760" y="378" style="font-size:19px" data-i18n="os_name"></text><text class="bs" x="760" y="402" data-i18n="os_tag"></text><text class="bs" x="760" y="420" style="font-size:11px" data-i18n="os_open"></text></g>
+        <g class="box ext" data-url="https://cenwco.github.io/wco-seizure-watch/" tabindex="0" role="link"><rect x="650" y="340" width="220" height="90" rx="12" stroke="#5a6b7d" stroke-dasharray="7 4"/><!-- Loupe : symbole de la veille en sources ouvertes -->
+          <g class="osicon" transform="translate(760 357)" fill="none" stroke="#5a6b7d" stroke-width="2.6" stroke-linecap="round"><circle cx="-3" cy="-3" r="8"/><path d="M3 3 L10 10"/></g>
+          <text class="bt" x="760" y="389" style="font-size:19px" data-i18n="os_name"></text><text class="bs" x="760" y="407" data-i18n="os_tag"></text><text class="bs" x="760" y="423" style="font-size:11px" data-i18n="os_open"></text></g>
         <!-- Barrière : les données personnelles restent dans l'espace national -->
         <!-- Socle commun : le Géoportail sert les quatre espaces, chacun avec ses couches -->
         <g class="box band" data-go="geo" tabindex="0" role="link">
@@ -368,9 +366,7 @@ label.l{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
 #geosvg .g-ncen{fill:#2e7d6b;stroke:#fff;stroke-width:1;cursor:pointer}
 #geosvg .g-op{fill:#6a4c93;fill-opacity:.16;stroke:#6a4c93;stroke-width:1.5;stroke-dasharray:4 3;cursor:pointer}
 #geosvg .g-opl{font-size:10px;fill:#6a4c93;font-weight:bold;paint-order:stroke;stroke:light-dark(#fff,#15283b);stroke-width:3px}
-/* Flèche des sources ouvertes en pointillés, comme leur encadré */
-/* Pas de pointe : la ligne rejoint la flèche CENcomm vers CEN, dont la pointe entre dans le CEN */
-#fitsvg .fl.os{stroke-dasharray:6 5;marker-end:none}
+
 #geosvg .g-os{fill:#ffffff;fill-opacity:.55;stroke:#5a6b7d;stroke-width:2;stroke-dasharray:3 2;cursor:pointer}
 #geosvg .g-route{fill:none;stroke:#b5651d;stroke-width:2.2;stroke-dasharray:6 4;cursor:pointer;marker-end:url(#garr)}
 .layers label{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer;min-height:44px}
@@ -757,12 +753,8 @@ const T = {
   os_name: { en: "Open-source seizures", fr: "Saisies en sources ouvertes", es: "Incautaciones de fuentes abiertas" },
   os_tag: { en: "Public reports", fr: "Informations publiques", es: "Información pública" },
   os_open: { en: "Open to all, no account needed \u2197", fr: "Ouvert à tous, sans compte \u2197", es: "Abierto a todos, sin cuenta \u2197" },
-  flow6a: { en: "Public reports are", fr: "Les informations publiques", es: "La información pública" },
-  flow6b: { en: "checked against the CEN", fr: "sont comparées au CEN", es: "se compara con el CEN" },
   lay_os: { en: "Open-source seizures (public)", fr: "Saisies en sources ouvertes (publiques)", es: "Incautaciones de fuentes abiertas (públicas)" },
   os_tip: { en: "Press report: {c} seized at {p}. Synthetic example.", fr: "Article de presse : saisie de {c} à {p}. Exemple fictif.", es: "Artículo de prensa: incautación de {c} en {p}. Ejemplo ficticio." },
-  os_incen: { en: "Also reported in the CEN.", fr: "Également déclarée dans le CEN.", es: "También declarada en el CEN." },
-  os_notcen: { en: "Not found in the CEN: a reminder can be sent to the NCP+ of the country.", fr: "Absente du CEN : un rappel peut être envoyé au NCP+ du pays.", es: "No figura en el CEN: se puede enviar un recordatorio al NCP+ del país." },
   geo_band: { en: "Geoportal: one shared map, layers by space and by rights", fr: "Géoportail : une carte commune, des couches par espace et par droits", es: "Geoportal: un mapa común, capas por espacio y por derechos" },
   geo_h: { en: "One map, layers by space", fr: "Une carte, des couches par espace", es: "Un mapa, capas por espacio" },
   geo_p: { en: "Tick a layer to show it. Layers of spaces you cannot open are locked. Synthetic data.", fr: "Cochez une couche pour l'afficher. Les couches des espaces qui vous sont fermés sont verrouillées. Données synthétiques.", es: "Marque una capa para mostrarla. Las capas de los espacios a los que no tiene acceso están bloqueadas. Datos sintéticos." },
@@ -1809,12 +1801,12 @@ function drawGeo() {
     const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - 40;
     add($("g_cts"), "path", { class: "g-route", d: "M" + x1 + " " + y1 + " Q" + cx + " " + cy + " " + x2 + " " + y2 }, () => esc(t("route_tip", { a: rt.a, b: rt.b })));
   });
-  // Couche sources ouvertes : losanges ; l'info-bulle indique si la saisie figure aussi dans le CEN.
+  // Couche sources ouvertes : losanges ; simple information publique, sans rapprochement automatique avec le CEN.
   if (show("os")) OS_REPORTS.forEach(o => {
     const p = placeOf(o.place); if (!p) return;
     const [x, y] = project(p[2], p[3]);
     add($("g_os"), "path", { class: "g-os", d: "M" + x + " " + (y - 7) + " l7 7 l-7 7 l-7 -7 z" },
-      () => esc(t("os_tip", { p: o.place, c: comm(o.c) })) + "<br>" + esc(t(o.inCen ? "os_incen" : "os_notcen")));
+      () => esc(t("os_tip", { p: o.place, c: comm(o.c) })));
   });
   if (!$("geotip").dataset.keep) $("geotip").textContent = t("nothing");
 }
