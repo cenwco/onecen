@@ -96,8 +96,11 @@ main{max-width:1240px;margin:0 auto;padding:16px}.screen{display:none}.screen.on
 
 <!-- ============ CONNEXION ============ -->
 <style>
-#login.wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start;max-width:980px;margin:10px auto}
-@media(max-width:820px){#login.wrap{grid-template-columns:minmax(0,1fr)}}
+#login.wrap{display:grid;grid-template-columns:minmax(0,440px);justify-content:center;gap:16px 20px;align-items:start;max-width:980px;margin:28px auto}
+/* Pendant la vérification, l'appareil simulé s'affiche à côté de la boîte */
+#login.wrap.mfa{grid-template-columns:minmax(0,440px) minmax(0,1fr)}
+@media(max-width:820px){#login.wrap.mfa{grid-template-columns:minmax(0,1fr)}}
+.demobox{font-size:14px}.demobox summary{cursor:pointer;color:var(--head);min-height:32px}
 #login .lhead{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:10px}
 .logo-slot{flex:none}
 #login .lhead .logo-slot.empty{border-color:var(--line);color:var(--muted);width:56px;height:50px}
@@ -132,18 +135,33 @@ main{max-width:1240px;margin:0 auto;padding:16px}.screen{display:none}.screen.on
 .ttl{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.ttl i{display:block;height:100%;background:var(--blue)}
 </style>
 <section id="scr-login" class="screen">
+  <!-- Comme le CEN actuel, la page de connexion ne montre que la boîte de connexion :
+       ce que l'utilisateur peut voir n'apparaît qu'une fois son profil reconnu. -->
   <div class="wrap" id="login">
-    <div class="card">
+    <div class="card lcard">
       <div class="lhead"><span class="logo-slot" id="logo_login"></span><div><div class="lname bname">oneCEN</div><div class="ltag" id="login_tag"></div><div class="muted" data-i18n="brand_sub"></div></div></div>
       <div id="stage_pass">
-      <h2 data-i18n="login_h">Sign in</h2>
-      <form id="loginform" novalidate>
-        <div><label class="l" for="lg_email" data-i18n="email">Email</label><input id="lg_email" type="email" autocomplete="username" spellcheck="false"></div>
-        <div><label class="l" for="lg_pass" data-i18n="password">Password</label><input id="lg_pass" type="password" autocomplete="off"></div>
-        <button class="btn" type="submit" data-i18n="sign_in">Sign in</button>
-        <div class="hint bad" id="lg_msg" role="alert"></div>
+        <h2 data-i18n="login_h">Sign in</h2>
+        <form id="loginform" novalidate>
+          <div><label class="l" for="lg_email" data-i18n="email">Email</label><input id="lg_email" type="email" autocomplete="username" spellcheck="false"></div>
+          <div><label class="l" for="lg_pass" data-i18n="password">Password</label><input id="lg_pass" type="password" autocomplete="off"></div>
+          <button class="btn" type="submit" data-i18n="sign_in">Sign in</button>
+          <div class="hint bad" id="lg_msg" role="alert"></div>
+        </form>
+        <p><button type="button" class="linkbtn" id="lg_forgot" data-i18n="forgot"></button></p>
+        <p class="muted" data-i18n="no_account"></p>
         <div class="warnline" data-i18n="login_warn"></div>
-      </form>
+      </div>
+      <div id="stage_forgot" hidden>
+        <h2 data-i18n="fp_h"></h2>
+        <p data-i18n="fp_p"></p>
+        <form id="fpform" novalidate>
+          <div><label class="l" for="fp_email" data-i18n="email"></label><input id="fp_email" type="email" autocomplete="username" spellcheck="false"></div>
+          <button class="btn" type="submit" data-i18n="fp_send"></button>
+        </form>
+        <p class="hint" id="fp_msg" role="status"></p>
+        <p class="muted" data-i18n="fp_ncp"></p>
+        <p><button type="button" class="linkbtn" id="fp_back" data-i18n="back_login"></button></p>
       </div>
       <div id="stage_mfa" hidden>
         <h2 data-i18n="mfa_h">Two-step verification</h2>
@@ -162,20 +180,14 @@ main{max-width:1240px;margin:0 auto;padding:16px}.screen{display:none}.screen.on
         <p class="muted" data-i18n="mfa_note"></p>
       </div>
     </div>
-    <div class="card">
-      <div id="side_info">
-        <h3 data-i18n="login_side_h"></h3>
-        <p data-i18n="login_side_p"></p>
-        <p class="muted" data-i18n="login_tech"></p>
-        <div id="demo_block"><h3 data-i18n="demo_accounts"></h3>
-        <div class="demoacc" id="demoacc"></div></div>
-      </div>
-      <div id="side_dev" hidden>
-        <h3 data-i18n="dev_h"></h3>
-        <p class="muted" data-i18n="dev_note"></p>
-        <div class="dev" id="device"></div>
-      </div>
+    <!-- Appareil simulé : visible seulement pendant la vérification en deux étapes -->
+    <div class="card" id="side_dev" hidden>
+      <h3 data-i18n="dev_h"></h3>
+      <p class="muted" data-i18n="dev_note"></p>
+      <div class="dev" id="device"></div>
     </div>
+    <!-- Comptes de démonstration, repliés sous la boîte : réservés aux testeurs (voir SHOW_DEMO_ACCOUNTS) -->
+    <details id="demo_block" class="demobox"><summary data-i18n="demo_toggle"></summary><div class="demoacc" id="demoacc"></div></details>
   </div>
 </section>
 
@@ -766,6 +778,15 @@ const T = {
   fb_btn: { en: "Feedback", fr: "Vos remarques", es: "Comentarios" },
   fb_note: { en: "Your email app should open. If it does not, write to {e}.", fr: "Votre messagerie devrait s'ouvrir. Sinon, écrivez à {e}.", es: "Su correo debería abrirse. Si no se abre, escriba a {e}." },
   fb_body: { en: "Screen: {w}\nLanguage: {l}\nDemo account: {a}\n\nWhat works well:\n\nWhat is missing or should change:\n\nOther comments:\n", fr: "Écran : {w}\nLangue : {l}\nCompte de démonstration : {a}\n\nCe qui fonctionne bien :\n\nCe qui manque ou devrait changer :\n\nAutres remarques :\n", es: "Pantalla: {w}\nIdioma: {l}\nCuenta de demostración: {a}\n\nLo que funciona bien:\n\nLo que falta o debería cambiar:\n\nOtros comentarios:\n" },
+  forgot: { en: "I forgot my password", fr: "J'ai oublié mon mot de passe", es: "He olvidado mi contraseña" },
+  no_account: { en: "No account yet? Contact the NCP+ of your administration.", fr: "Pas encore de compte ? Contactez le NCP+ de votre administration.", es: "¿Todavía no tiene cuenta? Contacte con el NCP+ de su administración." },
+  fp_h: { en: "Reset your password", fr: "Réinitialiser votre mot de passe", es: "Restablecer su contraseña" },
+  fp_p: { en: "Enter your email. If an account exists, you will receive a link to choose a new password.", fr: "Saisissez votre adresse. Si un compte existe, vous recevrez un lien pour choisir un nouveau mot de passe.", es: "Escriba su correo. Si existe una cuenta, recibirá un enlace para elegir una nueva contraseña." },
+  fp_send: { en: "Send the link", fr: "Envoyer le lien", es: "Enviar el enlace" },
+  fp_done: { en: "If an account exists for {e}, a reset link has been sent. It expires in 30 minutes. (Simulated in this demo.)", fr: "Si un compte existe pour {e}, un lien de réinitialisation a été envoyé. Il expire dans 30 minutes. (Simulé dans cette démonstration.)", es: "Si existe una cuenta para {e}, se ha enviado un enlace de restablecimiento. Caduca en 30 minutos. (Simulado en esta demostración.)" },
+  fp_ncp: { en: "You can also ask the NCP+ of your administration to reset your password and your verification methods.", fr: "Vous pouvez aussi demander au NCP+ de votre administration de réinitialiser votre mot de passe et vos méthodes de vérification.", es: "También puede pedir al NCP+ de su administración que restablezca su contraseña y sus métodos de verificación." },
+  no_app: { en: "This account has no application yet. Contact the NCP+ of your administration.", fr: "Ce compte n'a encore accès à aucune application. Contactez le NCP+ de votre administration.", es: "Esta cuenta todavía no tiene acceso a ninguna aplicación. Contacte con el NCP+ de su administración." },
+  demo_toggle: { en: "Demo accounts for testers (password: demo)", fr: "Comptes de démonstration pour les testeurs (mot de passe : demo)", es: "Cuentas de demostración para los evaluadores (contraseña: demo)" },
   demo_accounts: { en: "Demo accounts (one click to sign in)", fr: "Comptes de démonstration (un clic pour se connecter)", es: "Cuentas de demostración (un clic para entrar)" },
   home_h: { en: "Your applications", fr: "Vos applications", es: "Sus aplicaciones" },
   home_p: { en: "Signed in as {who}. Applications you cannot open are shown with the reason.", fr: "Connecté en tant que {who}. Les applications non accessibles sont affichées avec le motif.", es: "Conectado como {who}. Las aplicaciones a las que no tiene acceso se muestran con el motivo." },
@@ -1465,11 +1486,12 @@ const spaced = c => c.slice(0, 3) + " " + c.slice(3);
 
 function drawLogin() {
   $("login_tag").textContent = t("login_tag", { b: BRAND });
-  $("demo_block").hidden = !SHOW_DEMO_ACCOUNTS;
   $("demoacc").innerHTML = USERS.map(u => '<button data-demo="' + esc(u.email) + '">' + esc(t("acct_" + u.key)) + "<small>" + esc(u.email) + "</small></button>").join("");
+  // Trois étapes possibles : connexion, mot de passe oublié, vérification en deux étapes.
   const mfa = STAGE === "mfa";
-  $("stage_pass").hidden = mfa; $("stage_mfa").hidden = !mfa;
-  $("side_info").hidden = mfa; $("side_dev").hidden = !mfa;
+  $("stage_pass").hidden = STAGE !== "pass"; $("stage_forgot").hidden = STAGE !== "forgot"; $("stage_mfa").hidden = !mfa;
+  $("side_dev").hidden = !mfa; $("login").classList.toggle("mfa", mfa);
+  $("demo_block").hidden = !SHOW_DEMO_ACCOUNTS || STAGE !== "pass";
   if (mfa) drawMfa();
 }
 function signIn(email, pass) {
@@ -1477,6 +1499,8 @@ function signIn(email, pass) {
   const msg = $("lg_msg");
   if (!u) { msg.textContent = t("login_unknown"); return; }
   if (pass !== DEMO_PASSWORD) { msg.textContent = t("login_badpass"); return; }
+  // Avoir accès à oneCEN, c'est avoir accès à au moins une application.
+  if (!appsFor(u).length) { msg.textContent = t("no_app"); return; }
   // Le mot de passe est effacé aussitôt : il n'est ni gardé ni envoyé.
   $("lg_pass").value = ""; msg.textContent = "";
   // Le mot de passe seul ne suffit pas : passage à la vérification en deux étapes.
@@ -1532,8 +1556,9 @@ function verifyCode() {
   backToPass();
   USER = u; store.set("onecen_user", u.email);
   $("nrec_msg").textContent = "";
-  // Après connexion, l'utilisateur arrive sur la vue d'ensemble de la plateforme.
-  if (location.hash === "#overview-fit") render(); else location.hash = "overview-fit";
+  // Après connexion : directement l'application si l'utilisateur n'en a qu'une, sinon la vue d'ensemble.
+  const to = landing();
+  if (location.hash === "#" + to) render(); else location.hash = to;
 }
 // Retour à la première étape : le code et le minuteur sont effacés.
 function backToPass() {
@@ -1546,26 +1571,43 @@ function signOut() {
   $("lg_email").value = "";
   if (location.hash === "#home") render(); else location.hash = "home";
 }
+// Applications de la plateforme. Un espace n'est ouvert que si le compte peut y ouvrir au
+// moins un écran ; pour le nCEN et le CTS, cela suppose aussi que le pays les utilise.
+const APP_IDS = ["cen", "comm", "ncen", "cts"];
+const spaceOpenFor = (u, x) => x.screens.some(s => !SCREENS[s].action || canFor(u, SCREENS[s].action).ok);
+const appsFor = u => SPACES.filter(x => APP_IDS.includes(x.id) && spaceOpenFor(u, x));
+// Espaces affichés : seulement les applications ouvertes. La vue d'ensemble n'a de sens qu'avec
+// plusieurs applications ; le Géoportail, service commun, accompagne toute application.
+function visibleSpaces() {
+  const apps = appsFor(USER).map(x => x.id);
+  return SPACES.filter(x => apps.includes(x.id) || (x.id === "overview" && apps.length > 1) || (x.id === "geo" && apps.length > 0));
+}
+function landing() {
+  const apps = appsFor(USER);
+  return apps.length === 1 ? apps[0].id + "-" + firstOpen(apps[0]) : "overview-fit";
+}
+
 // Onglets d'espaces. Le logo, quand il existe, remplace le nom (il le contient déjà).
 // Un cadenas signale un espace dont aucun écran n'est accessible au compte connecté.
 const logoOrName = (x, cls) => LOGOS[x.id] ? '<img alt="' + esc(x.label) + '" src="' + LOGOS[x.id] + '"' + (cls ? ' class="' + cls + '"' : "") + ">" : esc(x.label || t(x.name));
 function drawTabs(activeId) {
-  $("spaces").innerHTML = SPACES.map(x =>
+  $("spaces").innerHTML = visibleSpaces().map(x =>
     '<button data-space="' + x.id + '" class="' + (x.id === activeId ? "on" : "") + '" style="--accent:' + x.color + '" title="' + esc(t(x.tag)) + '">' +
     // Onglet réduit au logo (ou au nom faute de logo) : les utilisateurs connaissent les applications.
     // La description reste dans l'infobulle et sur les tuiles de l'accueil.
-    '<span class="tn">' + logoOrName(x) + (spaceLocked(x) ? '<span class="lock" aria-label="locked">&#128274;</span>' : "") + "</span>" +
+    '<span class="tn">' + logoOrName(x) + "</span>" +
     "</button>").join("");
 }
 // Page d'accueil : une tuile par application, dans l'ordre CEN, CENcomm, nCEN, CTS.
 function drawHome() {
+  if (appsFor(USER).length === 1) { location.hash = landing(); return; }
   document.documentElement.style.setProperty("--accent", "#1F4E79");
   drawTabs("");
   $("subnav").innerHTML = "";
   $("badge").innerHTML = '<span class="dot"></span><span>' + esc(t("vis_label")) + " <b>" + esc(USER.email) + "</b></span>";
   $("home_h").textContent = t("home_h");
   $("home_p").textContent = t("home_p", { who: t("acct_" + USER.key) });
-  $("tiles").innerHTML = SPACES.filter(x => x.id !== "overview").map(x => {
+  $("tiles").innerHTML = visibleSpaces().filter(x => x.id !== "overview").map(x => {
     const first = x.screens.some(s => !SCREENS[s].action || can(SCREENS[s].action).ok) ? firstOpen(x) : "";
     const why = first ? "" : can(SCREENS[x.screens[0]].action).reason;
     return '<div class="card tile' + (first ? "" : " off") + '" style="--c:' + x.color + '"><div class="tl">' +
@@ -2024,7 +2066,7 @@ document.addEventListener("click", e => {
   else if (b.dataset.model) { LK.model = b.dataset.model; LK.sel = null; drawLinks(); }
   else if (b.dataset.hit) { const id = +b.dataset.hit; if (id !== LK.target) { LK.sel = LK.sel === id ? null : id; drawLinks(); } }
   else if (b.dataset.fillcode) { $("mfa_code").value = MFA.code; $("mfa_code").focus(); }
-  else if (b.dataset.home) { if (USER) location.hash = "home"; }
+  else if (b.dataset.home) { if (USER) location.hash = appsFor(USER).length === 1 ? landing() : "home"; }
   else if (b.dataset.space) { const sp = SPACES.find(x => x.id === b.dataset.space); go(sp.id, firstOpen(sp)); }
   else if (b.dataset.go) { const sp = SPACES.find(x => x.id === b.dataset.go); go(sp.id, firstOpen(sp)); }
   else if (b.dataset.scr) go(parseHash().sp.id, b.dataset.scr);
@@ -2041,6 +2083,10 @@ document.addEventListener("keydown", e => {
 window.addEventListener("hashchange", render);
 $("loginform").addEventListener("submit", e => { e.preventDefault(); signIn($("lg_email").value, $("lg_pass").value); });
 $("signout").addEventListener("click", signOut);
+// Mot de passe oublié : le message est le même que le compte existe ou non, pour ne pas révéler les adresses inscrites.
+$("lg_forgot").addEventListener("click", () => { STAGE = "forgot"; $("fp_email").value = $("lg_email").value; $("fp_msg").textContent = ""; drawLogin(); $("fp_email").focus(); });
+$("fp_back").addEventListener("click", () => { STAGE = "pass"; drawLogin(); });
+$("fpform").addEventListener("submit", e => { e.preventDefault(); const v = $("fp_email").value.trim(); $("fp_msg").textContent = v ? t("fp_done", { e: v }) : t("login_unknown"); });
 $("fb").addEventListener("click", openFeedback);
 $("dlg_close").addEventListener("click", () => { $("dlg").hidden = true; });
 $("lk_search").addEventListener("input", drawLinks);
