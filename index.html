@@ -62,6 +62,7 @@ h2{margin:0 0 6px;font-size:19px;color:var(--head)}h3{margin:0 0 6px;font-size:1
 .prof b{font-size:13px}.prof .btn{padding:6px 10px;min-height:36px;font-size:13px}
 /* Hors connexion : seuls la marque, les langues et la page de connexion restent visibles */
 body.out #spaces,body.out #subbar,body.out #who,body.out #reset{display:none}
+body.pub #spaces,body.pub #who,body.pub #reset{display:none}
 #langs{display:flex;border:1px solid rgba(255,255,255,.45);border-radius:6px;overflow:hidden}
 #langs button{background:transparent;color:#fff;border:0;padding:6px 10px;min-height:36px;font-weight:bold}
 #langs button[aria-pressed=true]{background:#fff;color:var(--dark)}
@@ -85,6 +86,8 @@ main{max-width:1240px;margin:0 auto;padding:16px}.screen{display:none}.screen.on
   <nav id="spaces" aria-label="Spaces"></nav>
   <div id="tools">
     <div class="prof" id="who"><span data-i18n="signed_in">Signed in as</span> <b id="who_email"></b> <button id="signout" class="btn sec" data-i18n="sign_out">Sign out</button></div>
+    <!-- La présentation de oneCEN est ouverte à tous, même sans compte : ce n'est pas un onglet de travail -->
+    <button id="about" class="btn sec" data-goto="overview-fit" data-i18n="about">About oneCEN</button>
     <div id="langs" role="group" aria-label="Language"></div>
     <button id="reset" class="btn sec" data-i18n="reset">Reset demo</button>
   </div>
@@ -150,6 +153,7 @@ main{max-width:1240px;margin:0 auto;padding:16px}.screen{display:none}.screen.on
         </form>
         <p><button type="button" class="linkbtn" id="lg_forgot" data-i18n="forgot"></button></p>
         <p class="muted" data-i18n="no_account"></p>
+        <p><button type="button" class="linkbtn" data-goto="overview-fit" data-i18n="about_login"></button></p>
         <div class="warnline" data-i18n="login_warn"></div>
       </div>
       <div id="stage_forgot" hidden>
@@ -200,11 +204,19 @@ main{max-width:1240px;margin:0 auto;padding:16px}.screen{display:none}.screen.on
 .tile h3{font-size:20px;margin:0;color:var(--c)}
 .tile p{font-size:14px;margin:0;flex:1}
 .tile.off{opacity:.72}
+/* Autres applications : plus discrètes que celles de l'utilisateur, la description reste écrite (pas seulement au survol) */
+.others_h{margin:22px 0 2px;color:var(--head)}
+.tiles.small .tile{border-top-width:4px;background:var(--panel2,transparent);filter:grayscale(.6)}
+.tiles.small .tile h3 img{height:32px}
+.tile .how{font-size:13px;color:var(--head)}
+.discover{margin-top:18px;border-inline-start:6px solid #1F4E79}
 .tile.off .why{color:var(--red);font-size:13px}
 </style>
 <section id="scr-home" class="screen">
   <div class="card"><h2 id="home_h"></h2><p class="muted" id="home_p"></p></div>
   <div class="tiles" id="tiles"></div>
+  <div id="others_wrap"><h3 class="others_h" data-i18n="other_h"></h3><p class="muted" data-i18n="other_p"></p><div class="tiles small" id="others"></div></div>
+  <div class="card discover"><h3 data-i18n="discover_h"></h3><p data-i18n="discover_p"></p><button class="btn sec" data-goto="overview-fit" data-i18n="about"></button></div>
 </section>
 
 <!-- ============ VUE D'ENSEMBLE : schéma des quatre espaces ============ -->
@@ -789,7 +801,17 @@ const T = {
   demo_toggle: { en: "Demo accounts for testers (password: demo)", fr: "Comptes de démonstration pour les testeurs (mot de passe : demo)", es: "Cuentas de demostración para los evaluadores (contraseña: demo)" },
   demo_accounts: { en: "Demo accounts (one click to sign in)", fr: "Comptes de démonstration (un clic pour se connecter)", es: "Cuentas de demostración (un clic para entrar)" },
   home_h: { en: "Your applications", fr: "Vos applications", es: "Sus aplicaciones" },
-  home_p: { en: "Signed in as {who}. Applications you cannot open are shown with the reason.", fr: "Connecté en tant que {who}. Les applications non accessibles sont affichées avec le motif.", es: "Conectado como {who}. Las aplicaciones a las que no tiene acceso se muestran con el motivo." },
+  home_p: { en: "Signed in as {who}.", fr: "Connecté en tant que {who}.", es: "Conectado como {who}." },
+  about: { en: "About oneCEN", fr: "À propos de oneCEN", es: "Acerca de oneCEN" },
+  about_login: { en: "Discover oneCEN before signing in", fr: "Découvrir oneCEN avant de se connecter", es: "Descubrir oneCEN antes de iniciar sesión" },
+  back_signin: { en: "Sign in", fr: "Se connecter", es: "Iniciar sesión" },
+  other_h: { en: "Other oneCEN applications", fr: "Autres applications de oneCEN", es: "Otras aplicaciones de oneCEN" },
+  other_p: { en: "Not part of your account. Here is how to get access.", fr: "Elles ne font pas partie de votre compte. Voici comment y accéder.", es: "No forman parte de su cuenta. Así puede obtener acceso." },
+  how_nat: { en: "A national application, used inside customs administrations.", fr: "Application nationale, utilisée au sein des administrations des douanes.", es: "Aplicación nacional, utilizada dentro de las administraciones de aduanas." },
+  how_country: { en: "Your administration does not use {a} yet. The WCO can help: contact the CEN team.", fr: "Votre administration n'utilise pas encore {a}. L'OMD peut l'accompagner : contactez l'équipe CEN.", es: "Su administración todavía no utiliza {a}. La OMA puede ayudar: contacte con el equipo CEN." },
+  how_ncp: { en: "Your role does not include it. Ask the NCP+ of your administration.", fr: "Votre rôle ne l'inclut pas. Adressez-vous au NCP+ de votre administration.", es: "Su rol no la incluye. Diríjase al NCP+ de su administración." },
+  discover_h: { en: "Discover oneCEN", fr: "Découvrir oneCEN", es: "Descubrir oneCEN" },
+  discover_p: { en: "How the applications work together, who can do what, and three short scenarios.", fr: "Comment les applications fonctionnent ensemble, qui peut faire quoi, et trois scénarios courts.", es: "Cómo funcionan juntas las aplicaciones, quién puede hacer qué, y tres escenarios breves." },
   acct_dl_off: { en: "National officer, Demoland Customs", fr: "Agent national, Douanes de Demoland", es: "Funcionario nacional, Aduanas de Demoland" },
   acct_dl_val: { en: "National validator, Demoland Customs", fr: "Validateur national, Douanes de Demoland", es: "Validador nacional, Aduanas de Demoland" },
   acct_dl_ncp: { en: "CENcomm national contact point, Demoland", fr: "Point de contact national CENcomm, Demoland", es: "Punto de contacto nacional CENcomm, Demoland" },
@@ -1428,15 +1450,17 @@ function parseHash() {
 const go = (s, c) => { location.hash = s + "-" + c; };
 
 function render() {
-  document.body.classList.toggle("out", !USER);
+  // Hors connexion, seules la page de connexion et la présentation "About oneCEN" sont ouvertes.
+  const pub = !USER && location.hash.startsWith("#overview");
+  document.body.classList.toggle("out", !USER && !pub);
+  document.body.classList.toggle("pub", pub);
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
-  // Hors connexion, seule la page de connexion est montrée, quelle que soit l'adresse.
-  if (!USER) { drawLogin(); $("scr-login").classList.add("on"); return; }
-  $("who_email").textContent = USER.email;
+  if (!USER && !pub) { drawLogin(); $("scr-login").classList.add("on"); return; }
+  if (USER) $("who_email").textContent = USER.email;
   if (location.hash === "" || location.hash === "#home") { drawHome(); return; }
   const { sp, sc } = parseHash();
   document.documentElement.style.setProperty("--accent", sp.color);
-  drawTabs(sp.id);
+  if (USER) drawTabs(sp.id); else $("spaces").innerHTML = "";
   // Sous-navigation de l'espace courant.
   $("subnav").innerHTML = sp.screens.map(id => {
     const d = SCREENS[id], locked = d.action && !can(d.action).ok;
@@ -1444,7 +1468,8 @@ function render() {
       (d.ready ? "" : ' title="' + esc(t("planned")) + '"') + ">" + esc(t("scr_" + id)) +
       (locked ? '<span class="lock" aria-label="locked">&#128274;</span>' : "") + "</button>";
   }).join("");
-  $("badge").innerHTML = '<span class="dot"></span><span>' + esc(t("vis_label")) + " <b>" + esc(t(sp.badge)) + "</b></span>" +
+  $("badge").innerHTML = (pub ? '<button class="btn" data-goto="home">' + esc(t("back_signin")) + "</button>" : "") +
+    '<span class="dot"></span><span>' + esc(t("vis_label")) + " <b>" + esc(t(sp.badge)) + "</b></span>" +
     // Rappel des secteurs autorisés pour un compte limité, dans l'espace CEN.
     (sp.id === "cen" && USER.sectors ? '<span class="tag">' + esc(t("your_sectors")) + " " + esc(USER.sectors.map(x => lab(byCode(SECTORS, x))).join(", ")) + "</span>" : "");
 
@@ -1556,7 +1581,7 @@ function verifyCode() {
   backToPass();
   USER = u; store.set("onecen_user", u.email);
   $("nrec_msg").textContent = "";
-  // Après connexion : directement l'application si l'utilisateur n'en a qu'une, sinon la vue d'ensemble.
+  // Après connexion : directement l'application si l'utilisateur n'en a qu'une, sinon l'accueil.
   const to = landing();
   if (location.hash === "#" + to) render(); else location.hash = to;
 }
@@ -1576,15 +1601,15 @@ function signOut() {
 const APP_IDS = ["cen", "comm", "ncen", "cts"];
 const spaceOpenFor = (u, x) => x.screens.some(s => !SCREENS[s].action || canFor(u, SCREENS[s].action).ok);
 const appsFor = u => SPACES.filter(x => APP_IDS.includes(x.id) && spaceOpenFor(u, x));
-// Espaces affichés : seulement les applications ouvertes. La vue d'ensemble n'a de sens qu'avec
-// plusieurs applications ; le Géoportail, service commun, accompagne toute application.
+// Onglets affichés : seulement les applications ouvertes, plus le Géoportail, service commun
+// de toute application. La présentation de oneCEN passe par le lien "About oneCEN", pas par un onglet.
 function visibleSpaces() {
   const apps = appsFor(USER).map(x => x.id);
-  return SPACES.filter(x => apps.includes(x.id) || (x.id === "overview" && apps.length > 1) || (x.id === "geo" && apps.length > 0));
+  return SPACES.filter(x => apps.includes(x.id) || (x.id === "geo" && apps.length > 0));
 }
 function landing() {
   const apps = appsFor(USER);
-  return apps.length === 1 ? apps[0].id + "-" + firstOpen(apps[0]) : "overview-fit";
+  return apps.length === 1 ? apps[0].id + "-" + firstOpen(apps[0]) : "home";
 }
 
 // Onglets d'espaces. Le logo, quand il existe, remplace le nom (il le contient déjà).
@@ -1600,23 +1625,34 @@ function drawTabs(activeId) {
 }
 // Page d'accueil : une tuile par application, dans l'ordre CEN, CENcomm, nCEN, CTS.
 function drawHome() {
-  if (appsFor(USER).length === 1) { location.hash = landing(); return; }
   document.documentElement.style.setProperty("--accent", "#1F4E79");
   drawTabs("");
   $("subnav").innerHTML = "";
   $("badge").innerHTML = '<span class="dot"></span><span>' + esc(t("vis_label")) + " <b>" + esc(USER.email) + "</b></span>";
   $("home_h").textContent = t("home_h");
   $("home_p").textContent = t("home_p", { who: t("acct_" + USER.key) });
-  $("tiles").innerHTML = visibleSpaces().filter(x => x.id !== "overview").map(x => {
-    const first = x.screens.some(s => !SCREENS[s].action || can(SCREENS[s].action).ok) ? firstOpen(x) : "";
-    const why = first ? "" : can(SCREENS[x.screens[0]].action).reason;
-    return '<div class="card tile' + (first ? "" : " off") + '" style="--c:' + x.color + '"><div class="tl">' +
-      "<h3>" + logoOrName(x) + "</h3></div>" +
-      '<div class="muted">' + esc(t(x.tag)) + "</div><p>" + esc(t(x.id + "_desc")) + "</p>" +
-      (first ? '<button class="btn" data-goto="' + x.id + "-" + first + '">' + esc(t("open")) + "</button>"
-             : '<div class="why">&#128274; ' + esc(why) + "</div>") + "</div>";
-  }).join("");
+  // 1. Les applications de l'utilisateur, en premier et en grand.
+  $("tiles").innerHTML = visibleSpaces().map(x =>
+    '<div class="card tile" style="--c:' + x.color + '"><div class="tl"><h3>' + logoOrName(x) + "</h3></div>" +
+    '<div class="muted">' + esc(t(x.tag)) + "</div><p>" + esc(t(x.id + "_desc")) + "</p>" +
+    '<button class="btn" data-goto="' + x.id + "-" + firstOpen(x) + '">' + esc(t("open")) + "</button></div>").join("");
+  // 2. Les autres applications de oneCEN, pour les faire connaître, avec la démarche qui correspond au motif.
+  const mine = appsFor(USER).map(x => x.id);
+  const others = SPACES.filter(x => APP_IDS.includes(x.id) && !mine.includes(x.id));
+  $("others_wrap").hidden = !others.length;
+  $("others").innerHTML = others.map(x =>
+    '<div class="card tile off" style="--c:' + x.color + '" title="' + esc(t(x.id + "_desc")) + '"><div class="tl"><h3>' + logoOrName(x) + "</h3></div>" +
+    '<div class="muted">' + esc(t(x.tag)) + "</div><p>" + esc(t(x.id + "_desc")) + "</p>" +
+    '<div class="how">' + esc(howToGet(USER, x)) + "</div></div>").join("");
   $("scr-home").classList.add("on");
+}
+// Démarche à proposer selon la raison : application nationale, pays qui ne l'utilise pas, ou rôle.
+function howToGet(u, x) {
+  const needs = x.id === "ncen" ? "ncen" : x.id === "cts" ? "cts" : "";
+  const name = x.label || t(x.name);
+  if (needs && !u.country) return t("how_nat");
+  if (needs && !(COUNTRIES[u.country] || {})[needs]) return t("how_country", { a: name });
+  return t("how_ncp");
 }
 
 /* =====================================================================
@@ -2066,7 +2102,7 @@ document.addEventListener("click", e => {
   else if (b.dataset.model) { LK.model = b.dataset.model; LK.sel = null; drawLinks(); }
   else if (b.dataset.hit) { const id = +b.dataset.hit; if (id !== LK.target) { LK.sel = LK.sel === id ? null : id; drawLinks(); } }
   else if (b.dataset.fillcode) { $("mfa_code").value = MFA.code; $("mfa_code").focus(); }
-  else if (b.dataset.home) { if (USER) location.hash = appsFor(USER).length === 1 ? landing() : "home"; }
+  else if (b.dataset.home) { location.hash = "home"; }
   else if (b.dataset.space) { const sp = SPACES.find(x => x.id === b.dataset.space); go(sp.id, firstOpen(sp)); }
   else if (b.dataset.go) { const sp = SPACES.find(x => x.id === b.dataset.go); go(sp.id, firstOpen(sp)); }
   else if (b.dataset.scr) go(parseHash().sp.id, b.dataset.scr);
