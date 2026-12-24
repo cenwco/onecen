@@ -241,44 +241,51 @@ main{max-width:1240px;margin:0 auto;padding:16px}.screen{display:none}.screen.on
     <div class="card">
       <h2 data-i18n="fit_h">One platform, four spaces</h2>
       <p class="muted" data-i18n="fit_p"></p>
-      <svg id="fitsvg" viewBox="0 0 900 520" role="img" aria-labelledby="fit_title">
+      <svg id="fitsvg" viewBox="0 0 900 512" role="img" aria-labelledby="fit_title">
         <title id="fit_title">Flows between CEN, nCEN, CENcomm and CTS</title>
         <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F4E79"/></marker></defs>
-        <!-- Flux : chaque chemin porte un identifiant réutilisé par les points animés -->
-        <!-- Règle commune à toutes les flèches : départ au milieu d'un côté de la boîte
-             source (à 2 px), arrivée au milieu d'un côté de la boîte cible (pointe à 6 px).
-             Les flèches suivent des lignes horizontales et verticales, avec des angles arrondis.
-             Milieux des côtés : CEN gauche (340,75), droite (560,75), bas (450,120) ;
-             nCEN haut (170,190), droite (280,235), bas (170,280) ;
-             CENcomm haut (760,190), gauche (650,235) ; CTS haut (450,340), gauche (340,385). -->
-        <path id="fl1" class="fl" d="M170 188 L170 87 Q170 75 182 75 L334 75"/>
-        <path id="fl2" class="fl" d="M450 122 L450 334"/>
-        <path id="fl3" class="fl" d="M338 385 L182 385 Q170 385 170 373 L170 286"/>
-        <!-- Petit saut au croisement avec la flèche verticale CEN vers CTS -->
-        <path id="fl4" class="fl" d="M648 235 L462 235 A12 12 0 0 0 438 235 L286 235"/>
-        <path id="fl5" class="fl" d="M760 188 L760 87 Q760 75 748 75 L566 75"/>
-        <text class="fll" x="255" y="66" text-anchor="middle" data-i18n="flow1"></text>
-        <text class="fll" x="462" y="300" data-i18n="flow2"></text>
-        <text class="fll" x="255" y="404" text-anchor="middle" data-i18n="flow3"></text>
-        <text class="fll" x="556" y="211" text-anchor="middle" data-i18n="flow4"></text>
-        <text class="fll" x="660" y="50" text-anchor="middle" data-i18n="flow5"></text>
+        <!-- Organisation : les trois applications de saisie en haut, le CTS en dessous comme moteur de
+             profils commun, puis les deux services partagés (Géoportail, sources ouvertes).
+             Règle des flèches : lignes horizontales et verticales, départ et arrivée sur un côté de boîte.
+             Entre chaque application et le CTS, deux flèches parallèles : descente des saisies (à gauche),
+             retour des profils (à droite). -->
+        <!-- Ligne du haut : nCEN (20 à 220), CEN (350 à 550), CENcomm (680 à 880), de 70 à 160 -->
+        <path id="fl1" class="fl" d="M222 115 L344 115"/>
+        <path id="fl2" class="fl" d="M678 115 L556 115"/>
+        <!-- L'alerte CENcomm passe au-dessus du CEN pour rejoindre le nCEN -->
+        <path id="fl3" class="fl" d="M780 68 L780 46 Q780 34 768 34 L132 34 Q120 34 120 46 L120 64"/>
+        <!-- Saisies vers le CTS -->
+        <path id="fl4" class="fl" d="M106 162 L106 264"/>
+        <path id="fl5" class="fl" d="M436 162 L436 264"/>
+        <path id="fl6" class="fl" d="M766 162 L766 264"/>
+        <!-- Profils renvoyés aux applications -->
+        <path id="fl7" class="fl" d="M134 268 L134 166"/>
+        <path id="fl8" class="fl" d="M464 268 L464 166"/>
+        <path id="fl9" class="fl" d="M794 268 L794 166"/>
+        <text class="fll" x="285" y="96" text-anchor="middle" data-i18n="flow1"></text>
+        <text class="fll" x="615" y="96" text-anchor="middle" data-i18n="flow5"></text>
+        <text class="fll" x="450" y="26" text-anchor="middle" data-i18n="flow4"></text>
+        <text class="fll" x="615" y="206" text-anchor="middle" data-i18n="flow_down"></text>
+        <text class="fll" x="615" y="232" text-anchor="middle" data-i18n="flow_up"></text>
         <g id="pulses"></g>
         <!-- Boîtes cliquables : un clic ouvre l'espace correspondant -->
-        <g class="box" data-go="cen" tabindex="0" role="link"><rect x="340" y="30" width="220" height="90" rx="12" stroke="#1F4E79"/><text class="bt" x="450" y="70">CEN</text><text class="bs" x="450" y="96" data-i18n="cen_tag"></text></g>
-        <g class="box" data-go="ncen" tabindex="0" role="link"><rect x="60" y="190" width="220" height="90" rx="12" stroke="#2e7d6b"/><text class="bt" x="170" y="230">nCEN</text><text class="bs" x="170" y="256" data-i18n="ncen_tag"></text></g>
-        <g class="box" data-go="comm" tabindex="0" role="link"><rect x="650" y="190" width="220" height="90" rx="12" stroke="#6a4c93"/><text class="bt" x="760" y="230">CENcomm</text><text class="bs" x="760" y="256" data-i18n="comm_tag"></text></g>
-        <g class="box" data-go="cts" tabindex="0" role="link"><rect x="340" y="340" width="220" height="90" rx="12" stroke="#b5651d"/><text class="bt" x="450" y="380">CTS</text><text class="bs" x="450" y="406" data-i18n="cts_tag"></text></g>
-        <!-- Sources ouvertes : lien externe vers Seizure Watch, ouvert à tous, même sans compte -->
-        <g class="box ext" data-url="https://cenwco.github.io/wco-seizure-watch/" tabindex="0" role="link"><rect x="650" y="340" width="220" height="90" rx="12" stroke="#5a6b7d" stroke-dasharray="7 4"/><!-- Loupe : symbole de la veille en sources ouvertes -->
-          <g class="osicon" transform="translate(760 357)" fill="none" stroke="#5a6b7d" stroke-width="2.6" stroke-linecap="round"><circle cx="-3" cy="-3" r="8"/><path d="M3 3 L10 10"/></g>
-          <text class="bt" x="760" y="389" style="font-size:19px" data-i18n="os_name"></text><text class="bs" x="760" y="407" data-i18n="os_tag"></text><text class="bs" x="760" y="423" style="font-size:11px" data-i18n="os_open"></text></g>
+        <g class="box" data-go="ncen" tabindex="0" role="link"><rect x="20" y="70" width="200" height="90" rx="12" stroke="#2e7d6b"/><text class="bt" x="120" y="110">nCEN</text><text class="bs" x="120" y="136" data-i18n="ncen_tag"></text></g>
+        <g class="box" data-go="cen" tabindex="0" role="link"><rect x="350" y="70" width="200" height="90" rx="12" stroke="#1F4E79"/><text class="bt" x="450" y="110">CEN</text><text class="bs" x="450" y="136" data-i18n="cen_tag"></text></g>
+        <g class="box" data-go="comm" tabindex="0" role="link"><rect x="680" y="70" width="200" height="90" rx="12" stroke="#6a4c93"/><text class="bt" x="780" y="110">CENcomm</text><text class="bs" x="780" y="136" data-i18n="comm_tag"></text></g>
+        <g class="box" data-go="cts" tabindex="0" role="link"><rect x="60" y="270" width="780" height="90" rx="12" stroke="#b5651d"/><text class="bt" x="450" y="308">CTS</text><text class="bs" x="450" y="334" data-i18n="cts_fit"></text></g>
         <!-- Barrière : les données personnelles restent dans l'espace national -->
-        <!-- Socle commun : le Géoportail sert les quatre espaces, chacun avec ses couches -->
+        <text class="lockt" x="152" y="204" text-anchor="start">&#128274; <tspan data-i18n="lock1"></tspan></text><text class="lockt" x="152" y="220" text-anchor="start" data-i18n="lock2"></text>
+        <!-- Services communs : Géoportail, puis saisies en sources ouvertes (lien externe, ouvert à tous) -->
         <g class="box band" data-go="geo" tabindex="0" role="link">
-          <rect x="60" y="456" width="810" height="52" rx="12" stroke="#0b7a75" stroke-dasharray="7 4"/>
-          <text class="bt" x="465" y="489" style="font-size:16px" data-i18n="geo_band"></text>
+          <rect x="20" y="386" width="860" height="50" rx="12" stroke="#0b7a75" stroke-dasharray="7 4"/>
+          <text class="bt" x="450" y="417" style="font-size:16px" data-i18n="geo_band"></text>
         </g>
-        <text class="lockt" x="184" y="306" text-anchor="start">&#128274; <tspan data-i18n="lock1"></tspan></text><text class="lockt" x="184" y="322" text-anchor="start" data-i18n="lock2"></text>
+        <g class="box band ext" data-url="https://cenwco.github.io/wco-seizure-watch/" tabindex="0" role="link">
+          <rect x="20" y="452" width="860" height="50" rx="12" stroke="#5a6b7d" stroke-dasharray="7 4"/>
+          <!-- Loupe placée à gauche du texte par drawFit, selon la longueur du texte dans la langue choisie -->
+          <g id="osicon" fill="none" stroke="#5a6b7d" stroke-width="2.6" stroke-linecap="round"><circle cx="-3" cy="-3" r="8"/><path d="M3 3 L10 10"/></g>
+          <text id="ostext" class="bt" x="464" y="483" style="font-size:16px" data-i18n="os_band"></text>
+        </g>
       </svg>
     </div>
     <div class="spacecards" id="spacecards"></div>
@@ -934,11 +941,15 @@ const T = {
   // Vue d'ensemble
   fit_h: { en: "One platform, four spaces", fr: "Une plateforme, quatre espaces", es: "Una plataforma, cuatro espacios" },
   fit_p: { en: "Each space has its own users and its own rules. Data moves only along the arrows. Personal data never leaves the national space. Click a box to open the space.", fr: "Chaque espace a ses utilisateurs et ses règles. Les données ne circulent que le long des flèches. Les données personnelles ne quittent jamais l'espace national. Cliquez sur une boîte pour ouvrir l'espace.", es: "Cada espacio tiene sus propios usuarios y sus propias reglas. Los datos solo circulan a lo largo de las flechas. Los datos personales nunca salen del espacio nacional. Haga clic en un recuadro para abrir el espacio." },
-  flow1: { en: "Non-nominative share", fr: "Partage non nominatif", es: "Envío no nominativo" },
+  flow1: { en: "Non-nominative|share", fr: "Partage|non nominatif", es: "Envío|no nominativo" },
   flow2: { en: "Trends feed risk profiles", fr: "Les tendances alimentent les profils", es: "Las tendencias alimentan los perfiles" },
   flow3: { en: "Target result|becomes a seizure", fr: "Le résultat du ciblage|devient une saisie", es: "El resultado se convierte|en incautación" },
-  flow4: { en: "Alert leads|to a control", fr: "L'alerte déclenche|un contrôle", es: "La alerta provoca|un control" },
-  flow5: { en: "Operation results|feed the CEN", fr: "Les résultats des opérations|alimentent le CEN", es: "Los resultados de las operaciones|alimentan el CEN" },
+  flow4: { en: "Alert leads to a control", fr: "L'alerte déclenche un contrôle", es: "La alerta provoca un control" },
+  flow5: { en: "Operation|results", fr: "Résultats|des opérations", es: "Resultados|de operaciones" },
+  flow_down: { en: "\u25BC Seizures feed automated profiles", fr: "\u25BC Les saisies alimentent les profils", es: "\u25BC Las incautaciones alimentan los perfiles" },
+  flow_up: { en: "\u25B2 Profiles go back to the applications", fr: "\u25B2 Les profils reviennent aux applications", es: "\u25B2 Los perfiles vuelven a las aplicaciones" },
+  cts_fit: { en: "Automated risk profiles and targeting", fr: "Profils de risque automatisés et ciblage", es: "Perfiles de riesgo automatizados y selección" },
+  os_band: { en: "Open-source seizures: public reports, open to all \u2197", fr: "Saisies en sources ouvertes : informations publiques, ouvertes à tous \u2197", es: "Incautaciones de fuentes abiertas: información pública, abierta a todos \u2197" },
   lock1: { en: "Persons, companies, suspects", fr: "Personnes, sociétés, suspects", es: "Personas, empresas, sospechosos" },
   lock2: { en: "stay national", fr: "restent nationaux", es: "quedan a nivel nacional" },
   cen_desc: { en: "Global seizure database. Non-nominative. Shared by all Members, RILOs and the WCO for analysis and the Illicit Trade Report.", fr: "Base mondiale des saisies. Non nominative. Partagée par tous les Membres, les RILO et l'OMD pour l'analyse et l'Illicit Trade Report.", es: "Base mundial de incautaciones. No nominativa. Compartida por todos los Miembros, las RILO y la OMA para el análisis y el Illicit Trade Report." },
@@ -1676,9 +1687,12 @@ function drawFit() {
     const x = +rect.getAttribute("x"), y = +rect.getAttribute("y");
     const im = document.createElementNS("http://www.w3.org/2000/svg", "image");
     im.setAttribute("href", LOGOS[id]); im.setAttribute("x", x + 20); im.setAttribute("y", y + 10);
-    im.setAttribute("width", 180); im.setAttribute("height", 48);
+    im.setAttribute("width", 160); im.setAttribute("height", 48);
     g.insertBefore(im, bt); bt.style.display = "none";
   });
+  // Loupe collée à gauche du texte des sources ouvertes, quelle que soit la langue.
+  const ost = $("ostext"), w = ost.getComputedTextLength ? ost.getComputedTextLength() : 0;
+  $("osicon").setAttribute("transform", "translate(" + (464 - w / 2 - 18).toFixed(0) + " 477)");
   $("spacecards").innerHTML = SPACES.filter(x => x.id !== "overview").map(x =>
     '<div class="card" style="--c:' + x.color + '"><h3>' + esc(x.label || t(x.name)) + " <span class=\"muted\">" + esc(t(x.tag)) + "</span></h3><p>" +
     esc(t(x.id + "_desc")) + '</p><button class="btn sec" data-space="' + x.id + '">' + esc(t("open")) + "</button></div>").join("");
@@ -1686,7 +1700,7 @@ function drawFit() {
   const g = $("pulses");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { g.innerHTML = ""; return; }
   if (!g.childElementCount) {
-    g.innerHTML = [1, 2, 3, 4, 5].map((n, i) =>
+    g.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n, i) =>
       '<circle class="pulse" r="5"><animateMotion dur="' + (2.6 + i * 0.4) + 's" begin="0s" repeatCount="indefinite"><mpath href="#fl' + n + '"/></animateMotion></circle>').join("");
   }
 }
